@@ -4,6 +4,8 @@ import TotalAlerta from "../../../services/Alerta/TotalAlertService";
 import TotalRisc from "../../../services/Alerta/TotalRiscoAlto"
 import buscarBairros from "../../../services/Bairro/Total";
 import filtro from "../../../services/Cidadao/Filtrar";
+import FiltroAlert from "../../../services/Alerta/Filtro";
+import filtroNivelAlerta from "../../../services/Alerta/FiltroNivel";
 import { ClipLoader } from "react-spinners";
 import { motion } from "framer-motion"
 
@@ -34,6 +36,8 @@ function Dashboard() {
     const [filter, setFilter] = useState(false)
     const [day, setDay] = useState(0);
     const [quantidadeCid, setQuantidadeCid] = useState(0)
+    const [quantidadeAlert, setQuantidadeAlert] = useState(0)
+    const [quantidadeNivel, setQuantidadeNivel] = useState(0)
 
 
 
@@ -104,11 +108,33 @@ function Dashboard() {
                 console.log("Erro ao flitrar cidadao")
             }
         }
+
+        async function filtrarNivelAlerta(dia) {
+            try {
+                const resposta = await filtroNivelAlerta(dia);
+                setQuantidadeNivel(resposta.data)
+            } catch (error) {
+                console.log("Erro ao filtrar alertas : ", error)
+            }
+        }
+        async function filtrarAlerta(dia) {
+            try {
+                const resposta = await FiltroAlert(dia);
+                setQuantidadeAlert(resposta.data)
+            } catch (error) {
+                console.log("Erro ao filtrar alertas : ", error)
+            }
+        }
+
+
+
         todosBairros()
         todosAlert()
         todosRisc()
         todosCid()
         filtrarUser(day)
+        filtrarAlerta(day)
+        filtrarNivelAlerta(day)
     }, [day])
 
 
@@ -207,7 +233,7 @@ function Dashboard() {
                             {loader ? (
                                 <ClipLoader size={25} />
                             ) : (
-                                <h3 className="text-3xl font-bold font-google text-kutala-blue">{totalAlert}</h3>
+                                <h3 className="text-3xl font-bold font-google text-kutala-blue">{quantidadeAlert}</h3>
                             )}
                         </div>
 
@@ -219,7 +245,7 @@ function Dashboard() {
                             {loader ? (
                                 <ClipLoader size={25} />
                             ) : (
-                                <h3 className="text-3xl font-bold font-google text-kutala-blue">{totalRisc}</h3>
+                                <h3 className="text-3xl font-bold font-google text-kutala-blue">{quantidadeNivel}</h3>
                             )}
                         </div>
                     </motion.div>
@@ -232,7 +258,7 @@ function Dashboard() {
                             <div className="bg-white p-5 shadow-xl rounded-md flex-1 fl6x flex-col justify-center items-center cursor-pointer">
                                 <h2 className="font-google text-lg text-center mb-2">Alertas por Município</h2>
                                 <div className="w-full h-full min-h-50">
-                                    <GraficoBarras />
+                                    <GraficoBarras day={day} />
                                 </div>
                             </div>
 
@@ -248,7 +274,7 @@ function Dashboard() {
                         <div className="bg-white shadow-xl rounded-lg w-full md:w-1/3 p-5 flex flex-col justify-center items-center">
                             <h2 className="font-google text-xl mb-4">Quantidade de alertas</h2>
                             <div className="w-full h-full flex items-center justify-center">
-                                <GraficoPizza />
+                                <GraficoPizza day={day} />
                             </div>
                         </div>
 
@@ -260,10 +286,10 @@ function Dashboard() {
                                 className="w-full px-2 hover:bg-kutala-blue hover:text-white cursor-pointer mt-1">Hoje</p>
 
 
-                             <p onClick={() => { setDay(1); setFilter(false) }}
+                            <p onClick={() => { setDay(1); setFilter(false) }}
                                 className="w-full px-2 hover:bg-kutala-blue hover:text-white cursor-pointer">1 Dia</p>
 
-                             <p onClick={() => { setDay(3); setFilter(false) }}
+                            <p onClick={() => { setDay(3); setFilter(false) }}
                                 className="w-full px-2 hover:bg-kutala-blue hover:text-white cursor-pointer">3 Dias</p>
 
 

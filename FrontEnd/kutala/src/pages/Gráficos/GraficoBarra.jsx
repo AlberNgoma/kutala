@@ -1,12 +1,12 @@
 import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer } from 'recharts';
-import DadosGrafico from "../../services/Graficos/GraficoBarraService"
+import FiltroMunicipio from '../../services/Alerta/FiltroAlertaMunicipio';
 import { useState, useEffect } from 'react';
 import { ClipLoader } from 'react-spinners';
 
 
 
 
-function GraficoBarras() {
+function GraficoBarras({day}) {
   const [municipio, setMunicipio] = useState([]);
   const [loading, setLoading] = useState(false)
 
@@ -15,7 +15,7 @@ function GraficoBarras() {
       try {
         setLoading(true)
 
-        const resposta = await DadosGrafico();
+        const resposta = await FiltroMunicipio(day);
         const dadosTratados = resposta.data.map(item => ({
           nome: item.municipio.nome,
           Alertas: item.Total_de_Alertas
@@ -29,7 +29,7 @@ function GraficoBarras() {
       }
     }
     getBairros()
-  }, [])
+  }, [day])
 
 
 

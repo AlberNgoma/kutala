@@ -4,9 +4,9 @@ const climaService = require("../services/climaService");
 
 
 const LIMITES = {
-    ALTO: { chuva: 3, humidade: 30 },
+    ALTO: { chuva: 0, humidade: 30 },
     MEDIO: { chuva: 2, humidade: 20 },
-    BAIXO: { chuva: 0, humidade: 10 }
+    BAIXO: { chuva: 3, humidade: 10 }
 }
 
 function classificarNivel(chuva, humidade) {

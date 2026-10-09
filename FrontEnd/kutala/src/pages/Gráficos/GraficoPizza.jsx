@@ -1,10 +1,10 @@
-import { PieChart, Pie, Tooltip, Cell, ResponsiveContainer } from 'recharts';
-import DadosGrafico from "../../services/Graficos/GraficoPizzaService";
+import { PieChart, Pie, Tooltip, Cell, ResponsiveContainer, Legend } from 'recharts';
+import filtroGraph from '../../services/Graficos/FiltroPizza';
 import { useState, useEffect } from 'react';
 import { ClipLoader } from 'react-spinners';
 
 
-function GraficoPizza() {
+function GraficoPizza({day}) {
   const [nivel, setNivel] = useState([]);
   const [loading, setLoading] = useState(false);
 
@@ -12,7 +12,7 @@ function GraficoPizza() {
     async function getNivel() {
       try {
         setLoading(true)
-        const resposta = await DadosGrafico();
+        const resposta = await filtroGraph(day);
         setNivel(resposta.data);
 
       } catch (error) {
@@ -22,7 +22,13 @@ function GraficoPizza() {
       }
     }
     getNivel()
-  }, [])
+  }, [day])
+
+  const cores = {
+    ALTO: 'red',  
+    MÉDIO: 'yellow', 
+    BAIXO: '#52C41A'  // Verde
+  };
 
 
 
@@ -36,14 +42,17 @@ function GraficoPizza() {
           <ClipLoader size={40} color="#041736" />
         </div>
       ) : (
-        <ResponsiveContainer width="100%" height={200}>
+        <ResponsiveContainer width="100%" height={300}>
           <PieChart>
             <Pie fill='black' label data={nivel} dataKey="total_de_alertas" nameKey="nivel_alerta" cx="50%" cy="50%" outerRadius={90}>
-            <Cell fill='red'></Cell>
-            <Cell fill='yellow'></Cell>
-            <Cell fill='green'></Cell>
+
+              {nivel.map((value, index) => (
+                <Cell key={index} fill={cores[value.nivel_alerta]} />))
+              }
+
             </Pie>
             <Tooltip />
+            <Legend />
           </PieChart>
         </ResponsiveContainer>
       )}

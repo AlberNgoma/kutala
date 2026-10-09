@@ -190,6 +190,43 @@ module.exports = {
         }
     },
 
+    async FiltroAlertaPorMunicipio(req, res) {
+        try {
+
+            const dias = NUMBER(req.query.dias).options;
+            const hoje = new Date();
+            const dataInicial = hoje.setDate(hoje.getDate() - dias);
+
+
+
+
+
+            const getAlerta = await db.alerta.findAll({
+                attributes: [
+                    [sequelize.fn('COUNT', sequelize.col('alerta.id')), 'Total_de_Alertas']
+                ],
+
+                include: {
+                    model: db.municipio, as: 'municipio',
+                    attributes: ['nome']
+                },
+
+                group: ['municipio.id', 'municipio.nome'],
+
+                where: {
+                    createdAt: {
+                        [Op.lte]: dataInicial
+                    }
+                }
+            })
+
+            return res.status(200).json(getAlerta);
+
+        } catch (error) {
+            console.log("Erro ao ir buscar alertas por municipios ", error);
+            return res.status(500).json({ error: "Erro ao ir buscar alerta por municipios" })
+        }
+    },
     async alertaPorMunicipio(req, res) {
         try {
             const getAlerta = await db.alerta.findAll({
@@ -297,7 +334,43 @@ module.exports = {
 
     },
 
-    async filtro(req, res) {
+    async filtroGraph(req, res) {
+
+        try {
+
+            const dias = NUMBER(req.query.dias).options;
+
+            const hoje = new Date();
+
+            const dataInicial = hoje.setDate(hoje.getDate() - dias);
+
+            const alerta = await db.alerta.findAll({
+                attributes: [
+                    'nivel_alerta',
+                    [sequelize.fn('COUNT', sequelize.col('alerta.id')), 'total_de_alertas']
+                ],
+
+                group: ['nivel_alerta'],
+
+                where: {
+                    createdAt: {
+                        [Op.lte]: dataInicial
+                    }
+                }
+
+
+
+            })
+            return res.status(200).json(alerta)
+
+        } catch (error) {
+            console.log("Erro ao calcular niveis de alert ", error)
+        }
+
+
+    },
+
+    async filtroCard(req, res) {
 
         try {
             const dia = NUMBER(req.query.dias).options;
@@ -312,12 +385,42 @@ module.exports = {
                 }
             })
 
-            return res.status(200).json({msg : "Número de alertas : ", alerta})
+            return res.status(200).json(alerta)
 
 
 
         } catch (error) {
             console.log("Erro ao filtrar alertas ", error)
+        }
+    },
+
+    async filtroNivelAlerta(req, res) {
+        try {
+
+            const dias = NUMBER(req.query.dias).options;
+            const hoje = new Date();
+
+            const dataInicial = hoje.setDate(hoje.getDate() - dias);
+
+            const nivelAlerta = await db.alerta.count({
+                where: [
+                    {
+                        nivel_alerta: "ALTO"
+                    },
+
+                    {
+                        createdAt: {
+                            [Op.lte]: dataInicial
+                        }
+                    }
+                ]
+
+            })
+
+            return res.json(nivelAlerta)
+
+        } catch (error) {
+            console.log("Erro ao filtrar nivel de alertas ", error)
         }
     },
 
