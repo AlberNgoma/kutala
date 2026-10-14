@@ -6,7 +6,8 @@ import { ClipLoader } from 'react-spinners';
 
 
 
-function GraficoBarras({day}) {
+
+function GraficoBarras({ day }) {
   const [municipio, setMunicipio] = useState([]);
   const [loading, setLoading] = useState(false)
 
@@ -38,7 +39,7 @@ function GraficoBarras({day}) {
   return (
     <>
 
-      <div className='flex flex-col'>
+      <div  className='flex flex-col'>
 
         {loading ? (
           <div className="w-full h-50 flex items-center justify-center">
@@ -56,6 +57,8 @@ function GraficoBarras({day}) {
           </ResponsiveContainer>
         )}
       </div>
+
+      
 
     </>
 

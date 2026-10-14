@@ -43,7 +43,7 @@ export default function templatePDF({ titleHeader, titleBody, total, children })
 
                 {/* CABEÇALHO*/}
                 <View fixed>
-                    <View style={tw("bg-primary py-4 px-10 flex flex-row items-center justify-between")}>
+                    <View style={tw("bg-primary py-4 px-8 flex flex-row items-center justify-between")}>
                         <View style={tw("text-white")}>
                             <Text style={tw("text-lg font-semibold font-outfit leading-none")}>Kutala</Text>
                             <Text style={tw("text-xs leading-none font-outfit text-gray-300 mt-1")}>Sistema de controle de cheias e inundações</Text>
@@ -66,7 +66,7 @@ export default function templatePDF({ titleHeader, titleBody, total, children })
                 <View style={tw("flex-1 p-10")}>
                     <View style={tw("text-primary border-b border-gray-200 py-3")}>
                         <Text style={tw("font-poppins font-semibold text-lg")}> {titleBody} </Text>
-                        <Text style={tw("font-poppins font-semibold text-sm")}>Total : {total}  </Text>
+                        <Text style={tw("font-poppins font-semibold text-sm")}> {total}  </Text>
                     </View>
 
                     {children}
@@ -79,7 +79,7 @@ export default function templatePDF({ titleHeader, titleBody, total, children })
                 {/* ROTADÉ*/}
                 <View fixed >
                     <View style={tw("w-full h-2")}>
-                        { <Image
+                        {<Image
                             src={banner}
                             style={tw("w-full object-cover object-top h-full")}
                         />}

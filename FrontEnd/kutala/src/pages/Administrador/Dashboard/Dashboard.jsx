@@ -1,13 +1,17 @@
 import SideBarAdmin from "../../../components/SideBarAdmin";
-import TotalCidadao from "../../../services/Cidadao/TotalCidService";
-import TotalAlerta from "../../../services/Alerta/TotalAlertService";
-import TotalRisc from "../../../services/Alerta/TotalRiscoAlto"
 import buscarBairros from "../../../services/Bairro/Total";
 import filtro from "../../../services/Cidadao/Filtrar";
 import FiltroAlert from "../../../services/Alerta/Filtro";
 import filtroNivelAlerta from "../../../services/Alerta/FiltroNivel";
+import FiltroMunicipio from "../../../services/Alerta/FiltroAlertaMunicipio"
+import DadosGraficoLine from "../../../services/Graficos/GraficoLineService";
 import { ClipLoader } from "react-spinners";
 import { motion } from "framer-motion"
+import Relatorio from "../../../PDFs/Relatorio";
+import { pdf } from "@react-pdf/renderer"
+
+
+
 
 
 
@@ -24,20 +28,21 @@ import { FaFilter } from "react-icons/fa";
 import GraficoBarras from "../../Gráficos/GraficoBarra";
 import GraficoLinhas from "../../Gráficos/GraficoLine";
 import GraficoPizza from "../../Gráficos/GraficoPizza";
+import { data } from "react-router-dom";
 
 
 
 function Dashboard() {
-    const [totalCid, setTotalCid] = useState([]);
-    const [totalAlert, setTotalAlert] = useState([]);
-    const [totalRisc, setTotalRisc] = useState([]);
     const [totalBairro, setTotalBairro] = useState([]);
-    const [loader, setLoader] = useState(false)
+    const [loader, setLoader] = useState(false);
+    const [loaderPdf, setLoaderPDF] = useState(false)
     const [filter, setFilter] = useState(false)
     const [day, setDay] = useState(0);
     const [quantidadeCid, setQuantidadeCid] = useState(0)
     const [quantidadeAlert, setQuantidadeAlert] = useState(0)
-    const [quantidadeNivel, setQuantidadeNivel] = useState(0)
+    const [quantidadeNivel, setQuantidadeNivel] = useState(0);
+    const [municipio, setMunicipio] = useState([]);
+    const [graficoLine, setGraficoLine] = useState([]);
 
 
 
@@ -45,47 +50,6 @@ function Dashboard() {
 
 
     useEffect(() => {
-
-        async function todosCid() {
-            try {
-                setLoader(true)
-                const resposta = await TotalCidadao();
-                setTotalCid(resposta.data);
-
-
-
-
-            } catch (error) {
-                console.log("Erro ao calcular todal de cidadãos ", error);
-            }
-            setLoader(false)
-        }
-
-        async function todosAlert() {
-            try {
-                setLoader(true)
-                const resposta = await TotalAlerta();
-                setTotalAlert(resposta.data);
-
-            } catch (error) {
-                console.log("Erro ao calcular total de alertas ", error);
-            }
-            setLoader(false)
-        }
-
-        async function todosRisc() {
-            try {
-                setLoader(true)
-                const resposta = await TotalRisc();
-                setTotalRisc(resposta.data)
-
-
-
-            } catch (error) {
-                console.log("Erro ao calcular total de riscos ", error)
-            }
-            setLoader(false)
-        }
 
         async function todosBairros() {
             try {
@@ -117,6 +81,7 @@ function Dashboard() {
                 console.log("Erro ao filtrar alertas : ", error)
             }
         }
+
         async function filtrarAlerta(dia) {
             try {
                 const resposta = await FiltroAlert(dia);
@@ -126,16 +91,98 @@ function Dashboard() {
             }
         }
 
+        async function filtrarAlertaMunicipio(dia) {
+
+            try {
+
+                const resposta = await FiltroMunicipio(dia);
+
+                const dadosTratados = resposta.data.map((item) => ({
+                    nome: item.municipio.nome,
+                    Alertas: item.Total_de_Alertas
+                }))
+
+                setMunicipio(dadosTratados)
+
+            } catch (error) {
+                console.log("Erro ao filtrar munuicipios")
+            }
+        }
+
+        async function graficoDeLinha() {
+
+            try {
+
+                const resposta = await DadosGraficoLine();
+
+                function formatarData(dataCorreta) {
+                    if (!dataCorreta) return "";
+                    const [ano, mes, dia] = dataCorreta.split("-");
+                    return `${dia}/${mes}/${ano}`
+                }
+
+                const dadosFormatados = resposta.data.map((value) => ({
+                    data: formatarData(value.data),
+                    alertas: value.total_de_alertas
+                }))
 
 
+                setGraficoLine(dadosFormatados)
+                console.log(dadosFormatados)
+
+
+
+            } catch (error) {
+                console.log("Erro ao filtrar dados do grafico de linhas : ", error)
+            }
+        }
+
+        graficoDeLinha()
+        filtrarAlertaMunicipio(day)
         todosBairros()
-        todosAlert()
-        todosRisc()
-        todosCid()
         filtrarUser(day)
         filtrarAlerta(day)
         filtrarNivelAlerta(day)
     }, [day])
+
+
+    async function gerarRelatorio() {
+
+        try {
+            setLoaderPDF(true)
+            const blob = await pdf(
+                <Relatorio
+                    totalAlert={quantidadeAlert}
+                    totalUser={quantidadeCid}
+                    totalBairro={totalBairro}
+                    totalRisco={quantidadeNivel}
+                    alertas={municipio}
+                    dataAlertas={graficoLine}
+
+                />
+            ).toBlob()
+
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "RELATÓRIO-GERAL";
+            link.click();
+
+
+
+
+
+        } catch (error) {
+            console.log("Erro ao gerar relatório geral : ", error)
+        } finally {
+            setLoaderPDF(false)
+        }
+    }
+
+
+
+
+
 
 
     const container = {
@@ -179,16 +226,27 @@ function Dashboard() {
 
                     <motion.div variants={item}
                         className="flex items-center justify-between font-outfit">
-                        <button onClick={() => setFilter(prev => !prev)}
+                        <button onClick={() => setFilter(!filter)}
                             className={`${filter ? "rounded-t-md" : "rounded-md"} p-2 bg-kutala-blue w-30 flex items-center justify-center text-white gap-2 cursor-pointer text-sm `} >
                             Filtrar
                             <FaFilter />
                         </button>
 
 
-                        <button className="p-2 w-40 cursor-pointer text-sm rounded-md flex items-center justify-center gap-2 bg-kutala-blue text-white">
-                            Gerar Relatório
-                            <IoMdDownload />
+                        <button
+                            onClick={gerarRelatorio}
+                            className="p-2 w-40 cursor-pointer text-sm rounded-md flex items-center justify-center gap-2 bg-kutala-blue text-white">
+                            {loaderPdf ? (
+                                <ClipLoader size={20} color="white" />
+
+                            ) : (
+                                <>
+                                    Emitir Relatório
+                                    <IoMdDownload />
+                                </>
+                            )}
+
+
                         </button>
                     </motion.div>
 
@@ -301,6 +359,10 @@ function Dashboard() {
                                 className="w-full px-2 hover:bg-kutala-blue hover:text-white cursor-pointer">Um Mês</p>
                         </div>
                     )}
+
+
+
+
                 </motion.div>
 
 
