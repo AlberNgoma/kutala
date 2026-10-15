@@ -41,19 +41,6 @@ function corNivelModal(nivel) {
 };
 
 
-function corStatus(status) {
-    switch (status) {
-        case "PENDENTE": return "text-yellow-500"
-        case "RESOLVIDO": return "text-green-500"
-    }
-};
-
-function corStatusModal(status) {
-    switch (status) {
-        case "PENDENTE": return "text-yellow-600 bg-yellow-200";
-        case "RESOLVIDO": return "text-green-500 bg-green-200";
-    }
-};
 
 
 
@@ -109,8 +96,7 @@ function Listar() {
         const filtroTexto = pesquisar === "" || (
             alerta.nivel_alerta.toLowerCase().includes(termo) ||
             alerta.descricao.toLowerCase().includes(termo) ||
-            alerta.bairro.nome.toLowerCase().includes(termo) ||
-            alerta.status.toLowerCase().includes(termo)
+            alerta.bairro.nome.toLowerCase().includes(termo) 
         );
 
         const filtroRisco = risco === "" || alerta.bairro.nivel_risco === risco;
@@ -220,7 +206,6 @@ function Listar() {
                                         <th className="py-3 px-8">Descrição</th>
                                         <th className="py-3 px-8">Bairro</th>
                                         <th className="py-3 px-8">Município</th>
-                                        <th className="py-3 px-8">Status</th>
                                         <th className="py-3 px-8 rounded-tr-2xl">Botões</th>
 
                                     </tr>
@@ -236,7 +221,6 @@ function Listar() {
                                             <td className="py-3 px-8"> {alerta.descricao} </td>
                                             <td className="py-3 px-8"> {alerta.bairro.nome} </td>
                                             <td className="py-3 px-8"> {alerta.municipio.nome} </td>
-                                            <td className={`${corStatus(alerta.status)} py-3 px-8 font-semibold`}> {alerta.status} </td>
 
 
                                             <td className="flex items-center px-6 py-3 gap-1">
@@ -248,9 +232,7 @@ function Listar() {
                                                     <BsTrash3 className="text-red-500" />
                                                 </button>
 
-                                                <button onClick={() => setModalAlert(true)} className="bg-blue-100 p-2 rounded hover:bg-blue-200 duration-300 cursor-pointer">
-                                                    <LuTriangleAlert className="text-blue-500" />
-                                                </button>
+                                               
 
 
                                             </td>
@@ -330,12 +312,6 @@ function Listar() {
 
                                 </div>
 
-                                <div className="flex items-center gap-2 ">
-                                    <p className="text-gray-700">Status : </p>
-                                    <p className={`${corStatusModal(alertaSelecionado.status)} font-semibold rounded-full text-xs py-1 px-5`}>
-                                        {alertaSelecionado.status}
-                                    </p>
-                                </div>
 
 
                                 <p className="text-xs  text-center text-gray-500">Alerta criado em {new Date(alertaSelecionado.createdAt).toLocaleString()} </p>
@@ -383,14 +359,6 @@ function Listar() {
                             </section>
 
                         </div>
-                    </Modal>
-                )}
-
-
-
-                {modalAlert && (
-                    <Modal close={() => setModalAlert(false)}>
-                        <p>It´s modal Alert</p>
                     </Modal>
                 )}
 

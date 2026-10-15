@@ -25,8 +25,8 @@ module.exports = {
         try {
             const bairros = await db.bairro.findAll({
                 include: {
-                    model: db.risco_inundacao, as: 'riscos',
-                    attributes: ['nivel'],
+                    model: db.alerta, as: 'alertas',
+                    attributes: ['nivel_alerta'],
                     
                 }
                

@@ -23,12 +23,6 @@ module.exports = {
         allowNull: false
       },
 
-      status: {
-        type: Sequelize.ENUM('PENDENTE', 'RESOLVIDO'),
-        allowNull: false,
-        defaultValue: 'PENDENTE'
-      },
-
       perfil_id: {
         type: Sequelize.INTEGER,
         allowNull: true,

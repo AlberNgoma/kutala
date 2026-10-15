@@ -17,6 +17,10 @@ function classificarNivel(chuva, humidade) {
     return null
 }
 
+function mostrarVulnerabilidade(vulnerabilidade){
+    return vulnerabilidade === "ALTA" ? "ALTA" : "BAIXA"
+}
+
 
 function esperar(ms) {
     return new Promise(resolve => setTimeout(resolve, ms))
@@ -29,7 +33,9 @@ cron.schedule("*/10 * * * * *", async () => {
     const bairros = await db.bairro.findAll();
 
     for (const bairro of bairros) {
+
         try {
+
             const dados = await climaService.obterClima(bairro.latitude, bairro.longitude);
 
             const clima = {
@@ -38,6 +44,7 @@ cron.schedule("*/10 * * * * *", async () => {
                 humidade: dados.main.humidity,
                 descricao_clima: dados.weather[0].description
             }
+
 
             const dadosExistente = await db.dados_clima.findOne({
                 where: {
@@ -85,15 +92,27 @@ cron.schedule("*/10 * * * * *", async () => {
             console.log(`Dados do bairro ${bairro.nome} armazenados`);
 
 
-            const nivelSugerido = classificarNivel(clima.chuva, clima.humidade)
+            const nivelSugerido = classificarNivel(clima.chuva, clima.humidade);
+            const vulnerabilidadeBairro = mostrarVulnerabilidade(bairro.vulnerabilidade);
+
+           function alertaFinal(){
+            if(nivelSugerido === "ALTO" && vulnerabilidadeBairro==="ALTA") return "ALTO"
+            if(nivelSugerido === "ALTO" && vulnerabilidadeBairro==="BAIXA") return "MEDIO"
+            if(nivelSugerido === "MEDIO" && vulnerabilidadeBairro==="ALTA") return "ALTO"
+            if(nivelSugerido === "MEDIO" && vulnerabilidadeBairro==="BAIXA") return "BAIXO"
+            if(nivelSugerido === "BAIXO" && vulnerabilidadeBairro==="ALTA") return "MEDIO"
+            if(nivelSugerido === "BAIXO" && vulnerabilidadeBairro==="BAIXA") return "BAIXO"
+
+            return "BAIXO"
+           }
 
 
 
-            if (nivelSugerido) {
+
+            if (alertaFinal) {
                 const alertaExistente = await db.alerta.findOne({
                     where: {
                         bairro_id: bairro.id,
-                        status: 'PENDENTE'
                     }
                 });
 
@@ -101,9 +120,8 @@ cron.schedule("*/10 * * * * *", async () => {
                 if (!alertaExistente) {
                     await db.alerta.create({
 
-                        nivel_alerta: nivelSugerido,
+                        nivel_alerta: alertaFinal(),
                         descricao: dadosExistente.descricao_clima,
-                        status: 'PENDENTE',
                         bairro_id: bairro.id,
                         municipio_id: bairro.municipio_id,
                         dados_clima_id: dadosExistente.id

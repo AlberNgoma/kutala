@@ -25,9 +25,9 @@ function GraficoPizza({day}) {
   }, [day])
 
   const cores = {
-    ALTO: 'red',  
-    MÉDIO: 'yellow', 
-    BAIXO: '#52C41A'  // Verde
+    ALTO: '#ff0000',  
+    MEDIO: '#ffbf00', 
+    BAIXO: '#26ff00' 
   };
 
 

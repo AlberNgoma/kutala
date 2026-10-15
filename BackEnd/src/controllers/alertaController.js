@@ -9,13 +9,14 @@ module.exports = {
 
     async criarAlerta(req, res) {
         const perfil_id = req.perfil.id;
-        const { titulo, mensagem, nivel_alerta, bairro_id, municipio_id } = req.body;
+        const { nivel_alerta, descricao, status, bairro_id, municipio_id, dados_clima_id } = req.body;
 
         try {
             const novoAlerta = await db.alerta.create({
-                titulo: titulo,
-                mensagem: mensagem,
                 nivel_alerta: nivel_alerta,
+                descricao: descricao,
+                status: status,
+                dados_clima_id: dados_clima_id,
                 perfil_id: perfil_id,
                 bairro_id: bairro_id,
                 municipio_id: municipio_id
@@ -25,6 +26,7 @@ module.exports = {
 
 
         } catch (error) {
+            console.log("Erro ao criar alerta : ", error)
             return res.status(500).json({ error: "Erro ao criar alertas" })
         }
 

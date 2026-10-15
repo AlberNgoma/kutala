@@ -1,29 +1,64 @@
 'use strict';
 
-const bairrosHoji = require("../data/novosBairrosHoji.json");
+const bairros = require("../data/novosBairrosHoji.json");
+const hgt = require("node-hgt");
+const path = require("path");
+
+
+const tileSet = new hgt.TileSet(path.join(__dirname, '../data'));
+
+const calcularAltitude = (lat, lng) => {
+  return new Promise((resolve, reject) => {
+    tileSet.getElevation([lat, lng], (err, elevation) => {
+      if (err) return reject(err);
+      return resolve(elevation)
+    })
+  })
+}
+
+const calcularVulnerabilidade = (altitude) => {
+  const limite = 50;
+  return altitude < limite ? "ALTA" : "BAIXA";
+}
+
 
 module.exports = {
-  async up(queryInterface, Sequelize) {
 
-    const dados = bairrosHoji.map(bairro => ({
-      nome: bairro.nome,
-      latitude: bairro.latitude,
-      longitude: bairro.longitude,
-     poligono: JSON.stringify(bairro.poligono),
-      municipio_id: 12,
-      createdAt: new Date(),
-      updatedAt: new Date()
-    }))
+  async up(queryInterface, sequelize) {
 
-    try {
-      await queryInterface.bulkInsert('bairro', dados);
-      console.log("Bairros do municipio do Hoji Henda inseridos com sucesso")
-    } catch (error) {
-      console.log("Erro ao inserir bairros do Hoji Henda", error.message)
+    for (const bairro of bairros) {
+
+      try {
+
+        const altitudeCalculada = await calcularAltitude(bairro.latitude, bairro.longitude);
+        const nivelVulnerabilidade = calcularVulnerabilidade(altitudeCalculada);
+
+        const dados = [{
+          nome: bairro.nome,
+          latitude: bairro.latitude,
+          longitude: bairro.longitude,
+          vulnerabilidade: nivelVulnerabilidade,
+          poligono: JSON.stringify(bairro.poligono),
+          municipio_id: 12,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        }]
+
+        await queryInterface.bulkInsert("bairro", dados)
+
+      } catch (error) {
+        console.log("Erro ao inserir bairros do Hoji-a-Henda : ", error)
+
+      }
+
+
+
     }
+
+    console.log("Bairros do Hoji-a-Henda  inseridos com sucesso!")
   },
 
-  async down(queryInterface, Sequelize) {
-    await queryInterface.bulkDelete('bairro', null, {})
+  async down(queryInterface, sequelize) {
+    await queryInterface.bulkDelete("bairro", null, {})
   }
-};
+}

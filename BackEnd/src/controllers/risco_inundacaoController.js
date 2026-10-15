@@ -5,7 +5,6 @@ module.exports = {
     async criarRiscoInundacao(req, res) {
         const { nivel, descricao, bairro_id, municipio_id } = req.body;
         const perfil_id = req.perfil.id;
-
         try {
             const novoRiscoInundacao = await db.risco_inundacao.create({
                 nivel: nivel,
@@ -15,13 +14,16 @@ module.exports = {
                 perfil_id: perfil_id
             })
 
+            console.log("Risco criado com sucesso!")
             return res.status(201).json(novoRiscoInundacao);
+
 
 
 
 
         } catch (error) {
             console.log("Erro ao criar risco ", error)
+
         }
     },
 

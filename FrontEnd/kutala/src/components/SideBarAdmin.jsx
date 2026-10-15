@@ -4,7 +4,6 @@ import { TbMap2 } from "react-icons/tb";
 import { FaUsers } from "react-icons/fa";
 import { RiErrorWarningLine } from "react-icons/ri";
 import { IoSettingsOutline } from "react-icons/io5";
-import { TbAlertHexagon } from "react-icons/tb";
 import { FaBars, FaXmark } from 'react-icons/fa6';
 import { NavLink } from "react-router-dom"; 
 import { useState, useEffect } from "react";
@@ -67,7 +66,7 @@ function SideBarAdmin() {
                 </div>
 
 
-                <div className="font-semibold mt-9 flex flex-col gap-2 w-full px-10">
+                <div className="font-semibold mt-9 flex flex-col gap-4 w-full px-10">
 
                     <NavLink to="/admin/dashboard" className={linkStyle}>
                         <RiHome9Line size={20} />
@@ -89,10 +88,6 @@ function SideBarAdmin() {
                         <span>Alertas</span>
                     </NavLink>
 
-                    <NavLink to="/admin/riscos" className={linkStyle}>
-                        <TbAlertHexagon size={20} />
-                        <span>Riscos</span>
-                    </NavLink>
 
                     <NavLink to="/admin/definicoes" className={linkStyle}>
                         <IoSettingsOutline size={20} />

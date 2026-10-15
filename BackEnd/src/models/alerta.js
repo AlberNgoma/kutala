@@ -13,8 +13,7 @@ module.exports = (sequelize, DataTypes) => {
   }
   alerta.init({
     nivel_alerta: DataTypes.ENUM('ALTO', 'MEDIO', 'BAIXO'),
-    descricao: DataTypes.STRING,
-    status: DataTypes.ENUM('PENDENTE', 'RESOLVIDO')
+    descricao: DataTypes.STRING
   }, {
     sequelize,
     modelName: 'alerta',

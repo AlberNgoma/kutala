@@ -51,6 +51,8 @@ function Mapa() {
         async function getBairros() {
             try {
                 const resposta = await bairroService();
+                console.log(resposta.data)
+
 
                 const bairrosFormatados = resposta.data.map((bairro) => ({
                     ...bairro,
@@ -162,7 +164,7 @@ function Mapa() {
                                     positions={bairro.coordenadasFormatadas}
                                     pathOptions={{
                                         color: "white",
-                                        fillColor: getCorRisco(bairro.riscos?.[0]?.nivel),
+                                        fillColor: getCorRisco(bairro.alertas?.[0]?.nivel_alerta),
                                         fillOpacity: 0.6,
                                         weight: 2
                                     }}
