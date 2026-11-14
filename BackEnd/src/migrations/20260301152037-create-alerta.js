@@ -37,7 +37,6 @@ module.exports = {
         references: { model: 'bairro', key: 'id' },
         onUpdade: 'CASCADE',
         onDelete: 'CASCADE',
-        unique: true
       },
 
       municipio_id: {

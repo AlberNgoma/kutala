@@ -5,13 +5,9 @@ import { BsTrash3 } from "react-icons/bs";
 import { useState, useEffect } from "react";
 import getAlerts from "../../../services/Alerta/TodosAlertasService"
 import deleteAlert from "../../../services/Alerta/ApagarAlerta"
-import emitirRisco from "../../../services/Alerta/EmitirRiscoService"
-import { LuTriangleAlert } from "react-icons/lu";
 import alert from "../../../Alerts";
-import { ClipLoader } from "react-spinners";
 import Modal from "../../../components/Modal";
 import { AnimatePresence } from "framer-motion";
-import updateAlert from "../../../services/Alerta/ActualizarAlertService";
 import buscarBairros from "../../../services/Bairro/BairrosService";
 import { FaLocationDot } from "react-icons/fa6";
 import { LuMessageCircleWarning } from "react-icons/lu";
@@ -51,17 +47,17 @@ function Listar() {
     const [risco, setRisco] = useState("");
     const [modalEdit, setModalEdit] = useState(false)
     const [modalDelete, setModalDelete] = useState(false)
-    const [modalAlert, setModalAlert] = useState(false);
     const [alertaSelecionado, setAlertaSelecionado] = useState(null)
     const [bairros, setBairros] = useState([])
-    const [loading, setLoading] = useState(null);
+   
 
     useEffect(() => {
+
         async function buscarAlertas() {
             try {
                 const resposta = await getAlerts();
                 setAlertas(resposta.data)
-                console.log(resposta.data)
+                
 
             } catch (error) {
                 console.log("Erro ao listar alertas ", error);
@@ -106,28 +102,7 @@ function Listar() {
     });
 
 
-    async function actualizarAlert(id, nivelActual) {
-        const confirmacao = window.confirm(`Emitir risco de inundação nível ${nivelActual}?`);
-        if (!confirmacao) return;
-
-        try {
-            setLoading(id);
-            await emitirRisco(id, nivelActual);
-            setAlertas(alertaActual =>
-                alertaActual.map(a =>
-                    a.id === id ? { ...a, status: 'RESOLVIDO' } : a
-                )
-            );
-
-            alert.success("Risco de inundação emitido com sucesso!");
-
-        } catch (error) {
-            console.log("Erro ao emitir risco", error);
-            alert.error("Erro ao emitir risco!");
-        } finally {
-            setLoading(null)
-        }
-    };
+    
 
     function openEdit(alerta) {
         setModalEdit(true)
@@ -139,33 +114,7 @@ function Listar() {
         setAlertaSelecionado(alerta)
     }
 
-    {/*async function novoAlerta(e) {
-        e.preventDefault();
-        try {
-            const alertId = alertaSelecionado.id;
-
-            const dadosAlerta = {
-                titulo: alertaSelecionado.titulo,
-                bairro_id: alertaSelecionado.bairro_id,
-                municipio_id: alertaSelecionado.municipio_id,
-                nivel_alerta: alertaSelecionado.nivel_alerta,
-                status: alertaSelecionado.status
-            };
-
-            await updateAlert(alertId, dadosAlerta)
-            const resposta = await getAlerts();
-            setAlertas(resposta.data)
-            setModalEdit(false)
-            alert.success("Alerta atualizado com sucesso");
-
-
-
-
-
-        } catch (error) {
-            console.log("Erro ao actualizar alerta ", error)
-        }
-    } */}
+    
 
 
 
@@ -247,16 +196,8 @@ function Listar() {
 
                     </div>
                 </div>
-                {loading && (
-                    <div className="bg-black/30 backdrop-blur-sm z-50 fixed inset-0 flex items-center justify-center">
 
-                        <div className="relative w-full flex items-center justify-center flex-col md:left-34">
-                            <ClipLoader size={43} color="#1c0063" />
-                        </div>
-
-
-                    </div>
-                )}
+                
             </div>
 
             <AnimatePresence>

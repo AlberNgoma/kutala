@@ -1,142 +1,133 @@
-const cron = require("node-cron");
+const cronJob = require("node-cron");
 const db = require("../models/index");
 const climaService = require("../services/climaService");
 
 
 const LIMITES = {
-    ALTO: { chuva: 0, humidade: 30 },
+    ALTO: { chuva: 3, humidade: 30 },
     MEDIO: { chuva: 2, humidade: 20 },
-    BAIXO: { chuva: 3, humidade: 10 }
+    BAIXO: { chuva: 0, humidade: 10 }
 }
 
-function classificarNivel(chuva, humidade) {
+
+
+const classificarNivel = (chuva, humidade) => {
     if (chuva >= LIMITES.ALTO.chuva && humidade >= LIMITES.ALTO.humidade) return 'ALTO';
     if (chuva >= LIMITES.MEDIO.chuva && humidade >= LIMITES.MEDIO.humidade) return 'MEDIO';
     if (chuva >= LIMITES.BAIXO.chuva && humidade >= LIMITES.BAIXO.humidade) return 'BAIXO';
 
-    return null
+
+    return null;
 }
 
-function mostrarVulnerabilidade(vulnerabilidade){
+
+const mostrarVulnerabilidade = (vulnerabilidade) => {
     return vulnerabilidade === "ALTA" ? "ALTA" : "BAIXA"
 }
 
 
-function esperar(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms))
-}
+cronJob.schedule("*/10 * * * * *", async function () {
+
+    console.log("Cron job is running...")
 
 
-cron.schedule("*/10 * * * * *", async () => {
-    console.log("Cron job a funcionar");
+    try {
 
-    const bairros = await db.bairro.findAll();
+        const municipios = await db.municipio.findAll();
 
-    for (const bairro of bairros) {
+        for (const municipio of municipios) {
 
-        try {
+            const dados = await climaService.obterClima(municipio.latitude, municipio.longitude);
 
-            const dados = await climaService.obterClima(bairro.latitude, bairro.longitude);
+
 
             const clima = {
                 chuva: dados.rain ? dados.rain["1h"] : 0,
                 temperatura: dados.main.temp,
                 humidade: dados.main.humidity,
-                descricao_clima: dados.weather[0].description
+                descricao: dados.weather[0].description
+
             }
 
 
-            const dadosExistente = await db.dados_clima.findOne({
+
+            const bairros = await db.bairro.findAll({
                 where: {
-                    bairro_id: bairro.id
+                    municipio_id: municipio.id
                 }
             })
 
 
+            for (const bairro of bairros) {
 
+                let climaDoBairro = await db.dados_clima.findOne({
+                    where: { bairro_id: bairro.id }
+                });
 
+                if (climaDoBairro) {
+                    const valorActualizado =
+                        climaDoBairro.chuva !== clima.chuva ||
+                        climaDoBairro.temperatura !== clima.temperatura ||
+                        climaDoBairro.humidade !== clima.humidade ||
+                        climaDoBairro.descricao_clima !== clima.descricao;
 
-
-            if (dadosExistente) {
-
-                const valorActualizado =
-                    dadosExistente.chuva !== clima.chuva ||
-                    dadosExistente.temperatura !== clima.temperatura ||
-                    dadosExistente.humidade !== clima.humidade ||
-                    dadosExistente.descricao_clima !== clima.descricao_clima;
-
-                if (valorActualizado) {
-                    await dadosExistente.update({
+                    if (valorActualizado) {
+                        // Atualizamos a própria variável para ter os dados novos
+                        climaDoBairro = await climaDoBairro.update({
+                            chuva: clima.chuva,
+                            temperatura: clima.temperatura,
+                            humidade: clima.humidade,
+                            descricao_clima: clima.descricao
+                        });
+                        console.log(`Dados do bairro ${bairro.nome} actualizados com sucesso!`);
+                    } else {
+                        console.log(`Nenhuma actualização para o bairro ${bairro.nome}`);
+                    }
+                } else {
+                    // Se não existia, guardamos o registo acabado de criar na variável
+                    climaDoBairro = await db.dados_clima.create({
                         chuva: clima.chuva,
                         temperatura: clima.temperatura,
                         humidade: clima.humidade,
-                        descricao_clima: clima.descricao_clima
-                    })
-                    console.log("Dados actualizados com sucesso!")
-                } else {
-                    console.log("Nenhuma actualização")
-                }
-
-
-            } else {
-
-                await db.dados_clima.create({
-                    chuva: clima.chuva,
-                    temperatura: clima.temperatura,
-                    humidade: clima.humidade,
-                    descricao_clima: clima.descricao_clima,
-                    bairro_id: bairro.id
-                })
-            }
-
-            console.log(`Dados do bairro ${bairro.nome} armazenados`);
-
-
-            const nivelSugerido = classificarNivel(clima.chuva, clima.humidade);
-            const vulnerabilidadeBairro = mostrarVulnerabilidade(bairro.vulnerabilidade);
-
-           function alertaFinal(){
-            if(nivelSugerido === "ALTO" && vulnerabilidadeBairro==="ALTA") return "ALTO"
-            if(nivelSugerido === "ALTO" && vulnerabilidadeBairro==="BAIXA") return "MEDIO"
-            if(nivelSugerido === "MEDIO" && vulnerabilidadeBairro==="ALTA") return "ALTO"
-            if(nivelSugerido === "MEDIO" && vulnerabilidadeBairro==="BAIXA") return "BAIXO"
-            if(nivelSugerido === "BAIXO" && vulnerabilidadeBairro==="ALTA") return "MEDIO"
-            if(nivelSugerido === "BAIXO" && vulnerabilidadeBairro==="BAIXA") return "BAIXO"
-
-            return "BAIXO"
-           }
-
-
-
-
-            if (alertaFinal) {
-                const alertaExistente = await db.alerta.findOne({
-                    where: {
-                        bairro_id: bairro.id,
-                    }
-                });
-
-
-                if (!alertaExistente) {
-                    await db.alerta.create({
-
-                        nivel_alerta: alertaFinal(),
-                        descricao: dadosExistente.descricao_clima,
-                        bairro_id: bairro.id,
-                        municipio_id: bairro.municipio_id,
-                        dados_clima_id: dadosExistente.id
+                        descricao_clima: clima.descricao,
+                        bairro_id: bairro.id
                     });
-                    console.log(` Alerta criado para o bairro ${bairro.nome}`);
+                    console.log(`Primeiros dados do bairro ${bairro.nome} armazenados`);
+                }
+
+                const nivelSugerido = classificarNivel(clima.chuva, clima.humidade);
+                const vulnerabilidadeBairro = mostrarVulnerabilidade(bairro.vulnerabilidade);
+
+                // Transformado em função simples ou podes calcular diretamente numa variável
+                const calcularAlertaFinal = () => {
+                    if (nivelSugerido === "ALTO" && vulnerabilidadeBairro === "ALTA") return "ALTO";
+                    if (nivelSugerido === "ALTO" && vulnerabilidadeBairro === "BAIXA") return "MEDIO";
+                    if (nivelSugerido === "MEDIO" && vulnerabilidadeBairro === "ALTA") return "ALTO";
+                    if (nivelSugerido === "MEDIO" && vulnerabilidadeBairro === "BAIXA") return "BAIXO";
+                    if (nivelSugerido === "BAIXO" && vulnerabilidadeBairro === "ALTA") return "MEDIO";
+                    if (nivelSugerido === "BAIXO" && vulnerabilidadeBairro === "BAIXA") return "BAIXO";
+                    return "ALTO";
+                };
+
+                const nivelFinal = calcularAlertaFinal();
+
+                // Agora usamos com segurança "climaDoBairro", que NUNCA será nulo aqui
+                if (nivelFinal) {
+                    await db.alerta.create({
+                        nivel_alerta: nivelFinal,
+                        descricao: climaDoBairro.descricao_clima,
+                        bairro_id: bairro.id,
+                        municipio_id: municipio.id,
+                        dados_clima_id: climaDoBairro.id // <-- Agora o ID correto vai sempre aqui!
+                    });
+
+                    console.log(`Alerta criado para o bairro ${bairro.nome}`);
                 }
             }
 
-        } catch (error) {
-
-            console.log(`Erro ao processar bairro ${bairro.nome}:`, error.message);
         }
 
-        esperar(4000)
+    } catch (error) {
+        console.log("Erro ao obter dados climáticos ", error)
     }
-
-
-});
+})

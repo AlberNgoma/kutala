@@ -19,7 +19,6 @@ const climaRoute = require("./routes/climaRoute");
 
 //require("./jobs/climaJob");
 
-
 const app = express();
 app.use(cors({
     origin:[

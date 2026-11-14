@@ -12,7 +12,9 @@ module.exports = (sequelize, DataTypes) => {
     }
   }
   municipio.init({
-    nome: DataTypes.STRING
+    nome: DataTypes.STRING,
+    latitude: DataTypes.STRING,
+    longitude: DataTypes.STRING
   }, {
     sequelize,
     modelName: 'municipio',

@@ -21,6 +21,17 @@ module.exports = {
         onDelete: 'CASCADE'
       },
 
+      latitude: {
+        type: Sequelize.STRING,
+        allowNull: true
+      },
+
+      longitude: {
+        type: Sequelize.STRING,
+        allowNull: true
+      },
+
+
       createdAt: {
         allowNull: false,
         type: Sequelize.DATE
