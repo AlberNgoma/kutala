@@ -1,89 +1,108 @@
 import { motion } from "framer-motion"
+import { IoCodeSlash, IoEarth } from "react-icons/io5"
+
 import AlbertoPhoto from "../../assets/Alberto´s photo.png"
 import AndersonPhoto from "../../assets/Anderson.png"
-import { FaLinkedin } from "react-icons/fa";
-import { SiGmail } from "react-icons/si";
-import { FaGithub } from "react-icons/fa";
-import { IoCodeSlash } from "react-icons/io5";
-import { RiTeamFill } from "react-icons/ri";
-import { IoEarth } from "react-icons/io5";
-import { useRef } from "react";
-import { useInView } from "framer-motion";
 
-export default function equipa() {
+// Preenche os links em falta e eles aparecem automaticamente.
+const MEMBROS = [
+    {
+        name: "Coge Paiva",
+        role: "Engenheiro Geográfico",
+        roleIcon: IoEarth,
+        photo: AndersonPhoto,
+        links: {
+            LinkedIn: "https://www.linkedin.com/in/alberto-ngoma-1b0293380/",
+            Email: "mailto:albertongoma77@gmail.com",
+            
+        },
+    },
+    {
+        name: "Alberto Ngoma",
+        role: "Software Developer",
+        roleIcon: IoCodeSlash,
+        photo: AlbertoPhoto,
+        links: {
+            LinkedIn: "https://www.linkedin.com/in/alberto-ngoma-1b0293380/",
+            Email: "mailto:albertongoma77@gmail.com",
+            GitHub: "https://github.com/AlberNgoma",
+        },
+    },
+]
 
-  const ref = useRef();
-  const isInView = useInView(ref);
+const ease = [0.22, 1, 0.36, 1]
+const viewport = { once: true, amount: 0.3 }
 
-  const firstImg = {
-    opacity: isInView ? 1 : 0,
-    x: isInView ? 0 : 30,
-    transition: { duration: 1.5 },
-    whileInView: { opacity: 1, x: 0 }
+function Membro({ name, role, roleIcon: RoleIcon, photo, links }, index) {
+    const available = Object.entries(links).filter(([, href]) => href)
 
-  }
-
-  const secondImg = {
-    opacity: isInView ? 1 : 0,
-    x: isInView ? 0 : -30,
-    transition: { duration: 1.5 },
-    whileInView: { opacity: 1, x: 0 }
-
-  }
-  return (
-    <>
-      <div id="equipa" className="w-full min-h-screen bg-white flex justify-center items-center gap-4">
-
-        
-
-        <div className=" w-full p-10  min-h-40 flex flex-col md:flex-row items-center justify-center gap-10"
-          ref={ref}>
-
-          <motion.div animate={secondImg} className="w-75 bg-kutala-blue rounded-xl">
-            <img src={AndersonPhoto} className="w-full rounded-t-xl" alt="Alberto" />
-
-            <div className="flex items-center justify-center flex-col py-2">
-              <p className="font-medium text-xl text-white font-google">Coge Paiva </p>
-              <p className="text-sm text-white tracking-wide font-sn flex justify-center items-center">Engenheiro Geográfico <IoEarth className="ml-2" /> </p>
+    return (
+        <motion.article
+            key={name}
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={viewport}
+            transition={{ duration: 0.9, ease, delay: index * 0.15 }}
+            className="group"
+        >
+            <div className="overflow-hidden bg-stone-200">
+                <img
+                    src={photo}
+                    alt={`Foto de ${name}`}
+                    loading="lazy"
+                    className="aspect-4/4.5 rounded-md w-full object-cover object-top grayscale transition-all duration-700 ease-out group-hover:scale-105 group-hover:grayscale-0"
+                />
             </div>
 
-            <div className="rounded-b-xl flex items-center justify-center gap-5 bg-kutala-blue py-2">
-              <FaLinkedin className="text-xl text-white duration-400 cursor-pointer hover:text-gray-300" />
-              <SiGmail className="text-xl text-white duration-400 cursor-pointer hover:text-gray-300" />
-              <FaGithub className="text-xl text-white duration-400 cursor-pointer hover:text-gray-300" />
+            <div className="mt-6 flex items-start justify-between gap-4 border-b border-stone-300 pb-5">
+                <div>
+                    <h3 className="font-archivo text-2xl font-medium text-stone-900">{name}</h3>
+                    <p className="mt-1 flex items-center gap-2 font-outfit text-sm text-stone-500">
+                        <RoleIcon aria-hidden="true" />
+                        {role}
+                    </p>
+                </div>
+                <span className="font-outfit text-sm tabular-nums text-stone-300">
+                    {String(index + 1).padStart(2, "0")}
+                </span>
             </div>
 
-          </motion.div>
+            {available.length > 0 && (
+                <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+                    {available.map(([label, href]) => (
+                        <li key={label}>
+                            <a
+                                href={href}
+                                target={label === "Email" ? undefined : "_blank"}
+                                rel="noopener noreferrer"
+                                aria-label={`${label} de ${name}`}
+                                className="font-outfit text-sm text-stone-600 underline decoration-stone-300 underline-offset-4 transition-colors duration-300 hover:text-kutala-blue hover:decoration-kutala-blue"
+                            >
+                                {label} ↗
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </motion.article>
+    )
+}
 
-          <motion.div animate={firstImg} className="w-75 bg-kutala-blue rounded-xl">
-            <img src={AlbertoPhoto} className="w-full rounded-t-xl" alt="Alberto" />
+export default function Equipa() {
+    return (
+        <section id="equipa" className="bg-white px-6 py-24 md:px-16 md:py-36">
+            <div className="mx-auto max-w-5xl">
+                <div className="mb-16 grid gap-8 md:grid-cols-12">
+                    <p className="font-outfit text-[11px] uppercase tracking-[0.3em] text-stone-500 md:col-span-3">
+                        03 — Equipa
+                    </p>
+                    <h2 className="font-archivo text-3xl font-light leading-tight tracking-tight text-stone-900 md:col-span-9 md:text-5xl">
+                        Duas áreas, <span className="text-kutala-blue">um só objectivo.</span>
+                    </h2>
+                </div>
 
-            <div className="flex items-center justify-center flex-col py-2">
-              <p className="font-medium text-xl text-white font-google">Alberto Ngoma</p>
-              <p className="text-sm text-white tracking-wide font-sn flex justify-center items-center">Desenvolvedor Full Stack <IoCodeSlash className="ml-2" /> </p>
+                <div className="grid gap-12 md:grid-cols-2 md:gap-16">{MEMBROS.map(Membro)}</div>
             </div>
-
-            <div className="rounded-b-xl flex items-center justify-center gap-5 bg-kutala-blue py-2">
-              <a href="https://www.linkedin.com/in/alberto-ngoma-1b0293380/">
-                <FaLinkedin className="text-xl text-white duration-400 cursor-pointer hover:text-gray-300" />
-              </a>
-              <a href="mailto:albertongoma77@gmail.com">
-                <SiGmail className="text-xl text-white duration-400 cursor-pointer hover:text-gray-300" />
-              </a>
-              <a href="https://github.com/AlberNgoma">
-                <FaGithub className="text-xl text-white duration-400 cursor-pointer hover:text-gray-300" />
-              </a>
-            </div>
-
-
-
-          </motion.div>
-
-
-        </div>
-
-      </div>
-
-    </>
-  )
+        </section>
+    )
 }

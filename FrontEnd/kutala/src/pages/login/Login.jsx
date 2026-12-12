@@ -1,4 +1,4 @@
-import banner from "../../assets/banner.png"
+
 import background from "../../assets/banner2.webp";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
@@ -9,6 +9,9 @@ import { MdRemoveRedEye } from "react-icons/md";
 import { IoMdEyeOff } from "react-icons/io";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion"
+import { CiCloudSun } from "react-icons/ci";
+import { GoAlert } from "react-icons/go";
+import { TfiMapAlt } from "react-icons/tfi";
 
 function Login() {
     const navigate = useNavigate();
@@ -88,44 +91,94 @@ function Login() {
     return (
         <>
             <div style={{
-                backgroundImage: `linear-gradient(rgba(0,0,0,0.53),rgb(0,0,0)), url(${background})`
+                backgroundImage: `linear-gradient(rgba(0,0,0,0.3),rgb(0,0,0)), url(${background})`
 
-            }} className="min-h-screen flex items-center justify-center bg-cover">
+            }} className="min-h-screen flex items-center justify-center bg-cover ">
 
-                <motion.div initial={{opacity : 0, x:190}} animate={{opacity : 1, x : 0, transition : {duration :1}}}
-                    className="bg-gray-50 w-full max-w-3xl rounded flex flex-col md:flex-row justify-center items-center mx-4">
+                <div className="absolute inset-0 backdrop-blur-sm"></div>
 
-                    <div className="hidden md:flex w-full md:w-1/2 p-6 justify-center items-center">
-                        <img className="w-full" alt="image banner" src={banner}></img>
+                <motion.div initial={{ opacity: 0, x: 190 }} animate={{ opacity: 1, x: 0, transition: { duration: 1 } }}
+                    className="w-full max-w-3xl relative z-10 h-118 rounded-lg flex flex-col md:flex-row justify-center items-center mx-4">
+
+
+
+                    <div className="hidden md:flex gap-5 flex-col  px-8 h-118 w-full  bg-kutala-blue border border-white/20 text-white md:w-1/2 rounded-tl-xl rounded-bl-xl">
+
+                        <div className="pt-8 space-y-2">
+                            <h1 className="font-semibold">KUTALA</h1>
+                            <p className="font-outfit text-[10px] uppercase tracking-[0.3em] text-white/60">
+                                sistema de controle de cheias e inundações.
+                            </p>
+                        </div>
+
+
+                        <div className="font-semibold font-outfit text-3xl pt-8 space-y-1">
+                            <h1>Antecipar riscos.</h1>
+                            <h1>Proteger comunidades.</h1>
+                        </div>
+
+                        <div className="space-y-5 pt-5">
+
+                            <section className="flex items-center  gap-2">
+                                <p className="p-2 bg-blue-200 flex text-blue-800 items-center justify-center rounded-full"><TfiMapAlt /></p>
+                                <p className="font-outfit text-[15px] tracking-wide text-gray-200">Mapa de zonas de risco em tempo real.</p>
+                            </section>
+
+                            <section className="flex items-center  gap-2">
+                                <p className="p-2 bg-orange-200 flex text-orange-800  items-center justify-center rounded-full"><CiCloudSun /></p>
+                                <p className="font-outfit text-[15px] tracking-wide text-gray-200">Dados meteorológicos em tempo real.</p>
+                            </section>
+
+                            <section className="flex items-center  gap-2">
+                                <p className="p-2 bg-red-300 flex text-red-800 items-center justify-center rounded-full"><GoAlert /></p>
+                                <p className="font-outfit text-[15px] tracking-wide text-gray-200">Alertas diretos ao cidadão.</p>
+                            </section>
+
+
+                        </div>
+
+
+
                     </div>
 
-                    <div className="bg-gray-900 w-full md:w-1/2 p-6 shadow-lg rounded md:rounded-none md:rounded-r">
-                        <h2 className="font-outfit text-2xl md:text-3xl text-white text-center">Login</h2>
+                    <div className="bg-gray-50 w-full md:w-1/2 h-118 shadow-lg rounded-xl md:rounded-none md:rounded-tr-xl md:rounded-br-xl px-8 pt-3">
 
-                        <div className="space-y-2 mt-4">
+                        <div className="pt-5 space-y-2">
+                            <h1 className="font-bold text-kutala-blue font-outfit text-xl md:hidden">KUTALA</h1>
+
+                            <h1 className="font-semibold text-gray-800">ENTRAR</h1>
+                            <p className="text-gray-500 text-[13px] font-outfit tracking-[0.2em]">Introduza as suas credencias.</p>
+                        </div>
+
+                        <div className="">
                             <p className="font-outfit text-gray-50">E-mail :</p>
                             <input
                                 type="text"
-                                placeholder="Insira o seu email"
-                                className="w-full px-2 py-2 border border-gray-300 rounded text-gray-100 placeholder:font-outfit placeholder-gray-400"
+                                placeholder="nome@gmail.com"
+                                className="w-full px-3 py-2 border border-gray-400 rounded-md
+                                text-gray-900 placeholder:font-outfit placeholder-gray-400
+                                 placeholder:tracking-[2px] placeholder:text-[14px]
+                                 focus:outline-none"
                                 value={email.trim()}
                                 onChange={(e) => setEmail(e.target.value)}
                             />
                         </div>
 
-                        <div className="space-y-2 mt-3">
+                        <div className="">
                             <p className="font-outfit text-gray-50">Palavra Passe :</p>
 
                             <div className="relative">
                                 <input
                                     type={verSenha ? "text" : "password"}
                                     placeholder="***********"
-                                    className="w-full px-2 py-2 border border-gray-300 rounded text-gray-100 placeholder:font-outfit placeholder-gray-400"
-                                    value={password}
+                                    className="w-full px-3 py-2 border border-gray-400 rounded-md
+                                text-gray-900 placeholder:font-outfit placeholder-gray-400
+                                 placeholder:tracking-[3px] placeholder:text-[14px]
+                                 focus:outline-none"
                                     onChange={(e) => setPassword(e.target.value)}
                                 />
 
-                                <button onClick={() => setVerSenha(!verSenha)} className="text-blue-500 absolute right-2 top-3 text-lg cursor-pointer">
+                                <button onClick={() => setVerSenha(!verSenha)} className="text-kutala-blue absolute right-2 top-3 text-lg cursor-pointer">
                                     {verSenha ? (
                                         <MdRemoveRedEye />
                                     ) : (
@@ -136,20 +189,25 @@ function Login() {
 
                         </div>
 
-                        <div className="w-full p-2 flex justify-end items-center">
-                            <p className="text-sm text-blue-100 hover:text-blue-400">
-                                <Link to="/recuperar-senha">Esqueci a palavra passe?</Link>
+                        <div className="w-full py-3 flex justify-end items-center font-outfit">
+                            <p className="text-sm text-blue-900 underline decoration-blue-900/40 decoration-1 underline-offset-4">
+                                <Link to="/recuperar-senha">Esqueci a palavra passe</Link>
                             </p>
                         </div>
 
-                        <div>
+                        <div className="pt-4">
                             <button
-                                className="flex justify-center items-center w-full bg-gray-50 py-2 hover:bg-gray-200 hover:text-black font-medium rounded font-outfit cursor-pointer"
+                                className="flex justify-center items-center w-full bg-kutala-blue/90
+                                 border border-kutala-blue py-2 text-gray-50
+                                  font-medium rounded-md
+                                   font-outfit cursor-pointer
+                                   hover:bg-kutala-blue duration-300 ease-in-out
+                                   "
                                 onClick={fazerLogin}
                                 disabled={saving}
                                 type="button"
                             >
-                                {saving ? <ClipLoader size={24} /> : "Entrar"}
+                                {saving ? <ClipLoader size={24} color="white" /> : "Entrar"}
 
                             </button>
                         </div>
@@ -164,9 +222,9 @@ function Login() {
 
 
 
-                        <div className="pb-4">
+                        <div className="">
                             <button
-                                className="w-full bg-blue-800 py-2 text-gray-50 hover:bg-blue-900 font-medium rounded font-outfit cursor-pointer"
+                                className="w-full bg-transparent border border-kutala-blue py-2 text-kutala-blue font-medium rounded-md font-outfit cursor-pointer"
                                 onClick={() => navigate("/criar-conta")}
                             >
                                 Criar Conta

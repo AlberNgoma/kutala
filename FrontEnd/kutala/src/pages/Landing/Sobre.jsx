@@ -1,76 +1,114 @@
-import { motion } from "framer-motion";
-import { HiQuestionMarkCircle } from "react-icons/hi2";
-import imgKutala from "../../assets/kutala.png";
-import { IoLogoReact } from "react-icons/io5";
-import { IoLogoNodejs } from "react-icons/io";
-import mysql from "../../assets/mysql.png";
+import { motion } from "framer-motion"
+import { IoLogoReact } from "react-icons/io5"
+import { IoLogoNodejs } from "react-icons/io"
+
+import imgKutala from "../../assets/kutala.png"
+import mysql from "../../assets/mysql.png"
 import openWeather from "../../assets/openweather.png"
-import { SiExpress } from "react-icons/si";
-import { useRef } from "react";
-import { useInView } from "framer-motion";
+
+const STACK = [
+    { label: "React", icon: <IoLogoReact aria-hidden="true" className="text-lg" /> },
+    { label: "Node.js", icon: <IoLogoNodejs aria-hidden="true" className="text-lg" /> },
+    {
+        label: "MySQL",
+        icon: <img src={mysql} alt="" className="h-4 w-auto brightness-0 invert" />,
+    },
+    {
+        label: "OpenWeather",
+        icon: <img src={openWeather} alt="" className="h-4 w-auto brightness-0 invert" />,
+    },
+]
+
+const ease = [0.22, 1, 0.36, 1]
+const viewport = { once: true, amount: 0.3 }
+
+const stagger = {
+    hidden: {},
+    visible: { transition: { staggerChildren: 0.15 } },
+}
+
+const rise = {
+    hidden: { opacity: 0, y: 24 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.9, ease } },
+}
 
 export default function Sobre() {
-    // Criamos o ref para a secção inteira
-    const sectionRef = useRef();
-    const isInView = useInView(sectionRef); 
-
-    const title = {
-        opacity: isInView ? 1 : 0,
-        y: isInView ? 0 : -50, // Valores menores para não quebrar o layout
-        transition: { duration: 1 }
-    };
-
-    const item = {
-        opacity: isInView ? 1 : 0,
-        x: isInView ? 0 : -30, // Usa percentagem! Funciona perfeitamente no mobile
-        transition: { duration: 1.5 },
-         whileInView : {opacity : 1, x :0}
-    };
-
-    const img = {
-        opacity: isInView ? 1 : 0,
-        x: isInView ? 0 : 30, // Entra pela direita de forma segura
-        transition: { duration: 1.5 },
-        whileInView : {opacity : 1, x :0}
-    };
-
     return (
-        <>
-            {/* Adicionamos o overflow-hidden para evitar barras de rolagem estranhas no mobile */}
-            <motion.div id="sobre" ref={sectionRef} className="w-full min-h-screen flex items-center justify-center bg-kutala-blue py-5 overflow-hidden">
-               
+        <section
+            id="sobre"
+            className="overflow-hidden bg-kutala-blue px-6 py-24 text-white md:px-16 md:py-36"
+        >
+            <div className="mx-auto grid max-w-6xl items-center gap-16 md:grid-cols-12">
+                {/* Texto */}
+                <motion.div
+                    variants={stagger}
+                    initial="hidden"
+                    whileInView="visible"
+                    viewport={viewport}
+                    className="md:col-span-6"
+                >
+                    <motion.p
+                        variants={rise}
+                        className="font-outfit text-[11px] uppercase tracking-[0.3em] text-white/60"
+                    >
+                        02 — Sobre
+                    </motion.p>
 
-                {/* Mudamos para flex-col no mobile e flex-row no desktop (md:flex-row) */}
-                <motion.div className="w-full min-h-80 flex flex-col md:flex-row justify-center gap-6 p-5">
-                    
-                    {/* Secção de Texto */}
-                    <motion.section className="w-full flex flex-col justify-center items-center p-5 text-center gap-4 md:w-1/2">
-                        <motion.h1 animate={title} className="text-3xl font-archivo font-bold text-gray-100">Kutala</motion.h1>
-                        <motion.p animate={item} className="font-outfit text-gray-100">Kutala é um sistema de controle de cheias e inundações desenvolvido para alertar os cidadãos que vivem em zonas de perigo.</motion.p>
-                        <motion.p animate={item} className="font-outfit text-gray-100">Este sistema foi desenvolvido em 2026 por jovens Angolanos estudantes da área de tecnologia de informação e ciências geográficas, com as seguintes tecnologias : </motion.p>
+                    <motion.h2
+                        variants={rise}
+                        className="mt-6 font-archivo text-4xl font-light leading-tight tracking-tight md:text-5xl"
+                    >
+                        Tecnologia ao serviço da <span className="font-semibold">prevenção.</span>
+                    </motion.h2>
 
-                        <motion.div animate={item} className="flex space-x-4 p-2">
-                            <IoLogoReact className="text-3xl text-blue-500" />
-                            <IoLogoNodejs className="text-3xl text-green-500" />
-                            <img src={mysql} className="w-8" alt="" />
-                            <img src={openWeather} className="w-20" alt="" />
-                            
+                    <motion.p
+                        variants={rise}
+                        className="mt-8 max-w-lg font-outfit leading-relaxed text-white/75"
+                    >
+                        Kutala é um sistema de controlo de cheias e inundações, criado para alertar
+                        os cidadãos que vivem em zonas de perigo.
+                    </motion.p>
 
-                        </motion.div>
-                    </motion.section>
+                    <motion.p
+                        variants={rise}
+                        className="mt-4 max-w-lg font-outfit leading-relaxed text-white/75"
+                    >
+                        Desenvolvido em 2026 por jovens angolanos, estudantes de tecnologias de
+                        informação e ciências geográficas.
+                    </motion.p>
 
-                    {/* Secção da Imagem - Agora visível em todos os ecrãs, mas empilhada no mobile */}
-                    <motion.section className="w-full flex justify-center items-center md:w-1/2">
-                        <motion.img 
-                            src={imgKutala} 
-                            animate={img} 
-                            className="w-full max-w-sm md:max-w-md shadow-md shadow-blue-100 rounded-lg" 
-                            alt="Sistema Kutala" 
-                        />
-                    </motion.section>
-
+                    <motion.ul variants={rise} className="mt-10 flex flex-wrap gap-3">
+                        {STACK.map(({ label, icon }) => (
+                            <li
+                                key={label}
+                                className="flex items-center gap-2 rounded-full border border-white/25 px-4 py-2 font-outfit text-sm text-white/85 transition-colors duration-300 hover:border-white/60 hover:text-white"
+                            >
+                                {icon}
+                                {label}
+                            </li>
+                        ))}
+                    </motion.ul>
                 </motion.div>
-            </motion.div>
-        </>
-    );
+
+                {/* Imagem com moldura deslocada */}
+                <motion.div
+                    initial={{ opacity: 0, y: 40 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={viewport}
+                    transition={{ duration: 1.1, ease }}
+                    className="flex justify-center md:col-span-6 md:justify-end"
+                >
+                    <div className="relative w-full max-w-md">
+                        <div className="absolute inset-0 translate-x-4 translate-y-4 rounded-md border border-white/30" />
+                        <img
+                            src={imgKutala}
+                            alt="Captura de ecrã do sistema Kutala"
+                            loading="lazy"
+                            className="relative w-full rounded-md"
+                        />
+                    </div>
+                </motion.div>
+            </div>
+        </section>
+    )
 }

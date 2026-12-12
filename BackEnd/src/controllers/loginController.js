@@ -32,7 +32,7 @@ module.exports = {
                 },
 
                 process.env.JWT_SECRET,
-                
+
                 {
                     expiresIn: process.env.JWT_EXPIRES_IN
                 }
@@ -86,10 +86,10 @@ module.exports = {
             )
 
             await transporter.sendMail({
-                 from: "kutala",
-                 to: user.email,
-                 subject: "Recuperação de senha",
-                 html: `
+                from: "kutala",
+                to: user.email,
+                subject: "Recuperação de senha",
+                html: `
           <h2>Recuperação de senha</h2>
           <p>Clique no botão abaixo para definir uma nova senha:</p>
   
@@ -99,7 +99,7 @@ module.exports = {
   
           <p>Este link expira em 15 minutos.</p>
       `
-             });
+            });
 
             return res.status(201).json("Token criado com sucesso!")
 
