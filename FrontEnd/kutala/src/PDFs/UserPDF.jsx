@@ -1,5 +1,5 @@
 import { View, Text, Font } from "@react-pdf/renderer";
-import TemplatePDF from "../components/PDF.JSX"
+import TemplatePDF from "../components/PDF"
 import { createTw } from "@react-pdf/tailwind";
 import OutfitRegular from "../Fonts/Outfit/Outfit-Regular.ttf"
 import OutfitSemiBold from "../Fonts/Outfit/Outfit-SemiBold.ttf"
