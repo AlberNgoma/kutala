@@ -22,7 +22,8 @@ function Cadastro() {
     const [bairroSelecionado, setBairroSelecionado] = useState(null);
     const [pesquisar, setPesquisar] = useState("");
     const [verSenha, setVerSenha] = useState(false);
-    const [saving, setSaving] = useState(true);
+    const [savingLogin, setSavingLogin] = useState(false);
+    const [savingLoader, setSavingLoader] = useState(true);
 
     async function fazerCadastro() {
         if (!nome || !email || !password || !n_bi || !bairro_id) {
@@ -47,9 +48,9 @@ function Cadastro() {
         if (!padraoSenha.test(password)) {
             return alert.error("A palavra-passe deve conter letras e números");
         }
-        setSaving(true);
-        try {
 
+        try {
+            setSavingLogin(true);
             const dados = { nome, email: email.trim(), password, n_bi, bairro_id };
             await cadastrar(dados);
 
@@ -59,12 +60,13 @@ function Cadastro() {
             console.log("Erro ao criar cidadão ", error);
             alert.error("Erro ao criar conta. Tente novamente.");
         } finally {
-            setSaving(false);
+            setSavingLogin(false);
         }
     }
 
     useEffect(() => {
         async function buscarBairro() {
+            setSavingLoader(true)
             try {
                 const resposta = await getBairro();
                 const bairrosOrdenados = resposta.data.sort((a, b) =>
@@ -73,6 +75,8 @@ function Cadastro() {
                 setBairros(bairrosOrdenados);
             } catch (error) {
                 console.log("Erro ao ir buscar bairros ", error);
+            } finally {
+                setSavingLoader(false)
             }
         }
 
@@ -92,7 +96,7 @@ function Cadastro() {
 
     let conteudoLista;
 
-    if (saving) {
+    if (savingLoader) {
         conteudoLista = (
             <div className="flex justify-center py-2">
                 <ClipLoader size={20} />
@@ -307,10 +311,10 @@ function Cadastro() {
                                    cursor-pointer
                                    hover:bg-kutala-blue duration-300 ease-in-out"
                                 onClick={fazerCadastro}
-                                disabled={saving}
+                                disabled={savingLogin}
                                 type="button"
                             >
-                                {saving ? <ClipLoader size={24} color="white" /> : "Criar Conta"}
+                                {savingLogin ? <ClipLoader size={24} color="white" /> : "Criar Conta"}
                             </button>
                         </div>
 
