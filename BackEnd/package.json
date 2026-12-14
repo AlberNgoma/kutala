@@ -25,11 +25,11 @@
     "mysql2": "^3.18.1",
     "node-cron": "^4.2.1",
     "node-hgt": "^1.2.3",
-    "nodemailer": "^8.0.5"
+    "nodemailer": "^8.0.5",
+    "sequelize": "^6.37.8"
   },
   "devDependencies": {
     "nodemon": "^3.1.14",
-    "sequelize": "^6.37.7",
     "sequelize-cli": "^6.6.5"
   }
 }
