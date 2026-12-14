@@ -9,54 +9,75 @@ const transporter = require("../config/email");
 module.exports = {
 
     async login(req, res) {
-        const { email, password } = req.body;
-        try {
+    const { email, password } = req.body;
 
-            const perfil = await db.perfil.findOne({ where: { email } })
+    try {
+        console.log("ETAPA 1: Iniciando login");
 
+        const perfil = await db.perfil.findOne({
+            where: { email }
+        });
 
-            if (!perfil) {
-                return res.status(404).json('Perfil não existe')
-            }
+        console.log("ETAPA 2: Pesquisa concluída");
+        console.log("Perfil encontrado:", !!perfil);
 
-            const senhaValida = await bcrypt.compare(password, perfil.password);
-            if (!senhaValida) {
-                return res.status(401).json("Senha inválida")
-            }
-
-            const token = jwt.sign(
-                {
-                    id: perfil.id,
-                    nome: perfil.nome,
-                    tipo: perfil.tipo,
-
-                },
-
-                process.env.JWT_SECRET,
-
-                {
-                    expiresIn: process.env.JWT_EXPIRES_IN
-                }
-
-
-                
-            )
-
-            return res.status(200).json({
-                msg: 'Login feito com sucesso',
-                usuario: {
-                    id: perfil.id,
-                    nome: perfil.nome,
-                    tipo: perfil.tipo,
-                    email: perfil.email
-                },
-                token
-            })
-
-        } catch (error) {
-            return res.status(500).json("Erro ao logar ", error);
+        if (!perfil) {
+            return res.status(404).json("Perfil não existe");
         }
-    },
+
+        console.log("ETAPA 3: Verificando password");
+        console.log("Password recebida:", typeof password);
+        console.log("Hash disponível:", !!perfil.password);
+
+        const senhaValida = await bcrypt.compare(
+            password,
+            perfil.password
+        );
+
+        console.log("ETAPA 4: Password verificada");
+        console.log("Senha válida:", senhaValida);
+
+        if (!senhaValida) {
+            return res.status(401).json("Senha inválida");
+        }
+
+        console.log("ETAPA 5: Gerando JWT");
+        console.log("JWT_SECRET disponível:", !!process.env.JWT_SECRET);
+
+        const token = jwt.sign(
+            {
+                id: perfil.id,
+                nome: perfil.nome,
+                tipo: perfil.tipo
+            },
+            process.env.JWT_SECRET,
+            {
+                expiresIn: process.env.JWT_EXPIRES_IN
+            }
+        );
+
+        console.log("ETAPA 6: Token gerado");
+
+        return res.status(200).json({
+            msg: "Login feito com sucesso",
+            usuario: {
+                id: perfil.id,
+                nome: perfil.nome,
+                tipo: perfil.tipo,
+                email: perfil.email
+            },
+            token
+        });
+
+    } catch (error) {
+        console.error("ERRO COMPLETO NO LOGIN:", error);
+
+        return res.status(500).json({
+            msg: "Erro ao logar",
+            erro: error.message
+        });
+    }
+},
 
     async recuperarConta(req, res) {
 
