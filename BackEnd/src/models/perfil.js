@@ -19,7 +19,7 @@ module.exports = (sequelize, DataTypes) => {
     password: DataTypes.STRING,
     tipo: DataTypes.ENUM('ADMIN', 'CIDADAO', 'GOVERNADOR'),
     resetToken: DataTypes.STRING,
-    tokenExpires: DataTypes.DATE
+    tokenExpires: DataTypes.STRING
   }, {
     sequelize,
     modelName: 'perfil',

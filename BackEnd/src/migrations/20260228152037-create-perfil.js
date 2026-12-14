@@ -1,8 +1,10 @@
 'use strict';
 
+const { sequelize } = require("../models");
+
 module.exports = {
   async up(queryInterface, Sequelize) {
-    
+
     await queryInterface.createTable('perfil', {
       id: {
         allowNull: false,
@@ -27,6 +29,20 @@ module.exports = {
         type: Sequelize.ENUM('ADMIN', 'CIDADAO', 'GOVERNADOR'),
         allowNull: false
       },
+
+      resetToken: {
+        type: sequelize.STRING,
+        allowNull: true
+
+      },
+
+      
+      tokenExpires: {
+        type: sequelize.STRING,
+        allowNull: true
+
+      },
+
       createdAt: {
         allowNull: false,
         type: Sequelize.DATE
