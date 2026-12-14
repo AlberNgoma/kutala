@@ -22,7 +22,7 @@ function Cadastro() {
     const [bairroSelecionado, setBairroSelecionado] = useState(null);
     const [pesquisar, setPesquisar] = useState("");
     const [verSenha, setVerSenha] = useState(false);
-    const [saving, setSaving] = useState(false);
+    const [saving, setSaving] = useState(true);
 
     async function fazerCadastro() {
         if (!nome || !email || !password || !n_bi || !bairro_id) {
@@ -47,9 +47,9 @@ function Cadastro() {
         if (!padraoSenha.test(password)) {
             return alert.error("A palavra-passe deve conter letras e números");
         }
-
+        setSaving(true);
         try {
-            setSaving(true);
+
             const dados = { nome, email: email.trim(), password, n_bi, bairro_id };
             await cadastrar(dados);
 
@@ -98,7 +98,7 @@ function Cadastro() {
                 <ClipLoader size={20} />
             </div>
         );
-        
+
     } else if (bairrosFiltrados.length > 0) {
         conteudoLista = bairrosFiltrados.map((bairro) => (
             <p
