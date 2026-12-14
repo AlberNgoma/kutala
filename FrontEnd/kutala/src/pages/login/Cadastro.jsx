@@ -8,9 +8,7 @@ import { MdRemoveRedEye } from "react-icons/md";
 import { IoMdEyeOff } from "react-icons/io";
 import { ClipLoader } from "react-spinners";
 import { motion } from "framer-motion";
-import { CiCloudSun } from "react-icons/ci";
-import { GoAlert } from "react-icons/go";
-import { TfiMapAlt } from "react-icons/tfi";
+
 
 function Cadastro() {
     const navigate = useNavigate();
@@ -90,6 +88,39 @@ function Cadastro() {
         text-gray-900 placeholder:font-outfit placeholder-gray-400
         placeholder:tracking-[2px] placeholder:text-[14px]
         focus:outline-none`;
+
+
+    let conteudoLista;
+
+    if (saving) {
+        conteudoLista = (
+            <div className="flex justify-center py-2">
+                <ClipLoader size={20} />
+            </div>
+        );
+        
+    } else if (bairrosFiltrados.length > 0) {
+        conteudoLista = bairrosFiltrados.map((bairro) => (
+            <p
+                key={bairro.id}
+                className="cursor-pointer w-full flex items-center justify-start hover:bg-gray-200 h-8 px-2 text-sm"
+                onClick={() => {
+                    setDropdow(false);
+                    setBairroSelecionado(bairro.nome);
+                    setBairro_id(bairro.id);
+                    setPesquisar("");
+                }}
+            >
+                {bairro.nome}
+            </p>
+        ));
+    } else {
+        conteudoLista = (
+            <p className="text-center text-red-700 text-sm py-2">
+                Nenhum bairro encontrado
+            </p>
+        );
+    }
 
     return (
         <>
@@ -235,24 +266,8 @@ function Cadastro() {
                                         </div>
 
                                         <div className="w-full h-32 overflow-y-auto pb-1 pt-2">
-                                            {bairrosFiltrados.length > 0 ? (
-                                                bairrosFiltrados.map((bairro) => (
-                                                    <p
-                                                        key={bairro.id}
-                                                        className="cursor-pointer w-full flex items-center justify-start hover:bg-gray-200 h-8 px-2 text-sm"
-                                                        onClick={() => {
-                                                            setDropdow(false);
-                                                            setBairroSelecionado(bairro.nome);
-                                                            setBairro_id(bairro.id);
-                                                            setPesquisar("");
-                                                        }}
-                                                    >
-                                                        {bairro.nome}
-                                                    </p>
-                                                ))
-                                            ) : (
-                                                <p className="text-center text-red-700 text-sm">Nenhum bairro encontrado</p>
-                                            )}
+                                            {conteudoLista}
+
                                         </div>
                                     </div>
                                 )}
