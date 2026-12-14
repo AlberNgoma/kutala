@@ -7,6 +7,7 @@ const transporter = require("../config/email");
 
 
 module.exports = {
+
     async login(req, res) {
         const { email, password } = req.body;
         try {
@@ -37,6 +38,8 @@ module.exports = {
                     expiresIn: process.env.JWT_EXPIRES_IN
                 }
 
+
+                
             )
 
             return res.status(200).json({
@@ -51,7 +54,7 @@ module.exports = {
             })
 
         } catch (error) {
-            return res.status(500).json("Erro ao logar");
+            return res.status(500).json("Erro ao logar ", error);
         }
     },
 
