@@ -31,14 +31,14 @@ module.exports = {
       },
 
       resetToken: {
-        type: sequelize.STRING,
+        type: Sequelize.STRING,
         allowNull: true
 
       },
 
       
       tokenExpires: {
-        type: sequelize.STRING,
+        type: Sequelize.STRING,
         allowNull: true
 
       },

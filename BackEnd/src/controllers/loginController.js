@@ -12,37 +12,23 @@ module.exports = {
     const { email, password } = req.body;
 
     try {
-        console.log("ETAPA 1: Iniciando login");
 
         const perfil = await db.perfil.findOne({
             where: { email }
         });
 
-        console.log("ETAPA 2: Pesquisa concluída");
-        console.log("Perfil encontrado:", !!perfil);
-
         if (!perfil) {
             return res.status(404).json("Perfil não existe");
         }
-
-        console.log("ETAPA 3: Verificando password");
-        console.log("Password recebida:", typeof password);
-        console.log("Hash disponível:", !!perfil.password);
 
         const senhaValida = await bcrypt.compare(
             password,
             perfil.password
         );
 
-        console.log("ETAPA 4: Password verificada");
-        console.log("Senha válida:", senhaValida);
-
         if (!senhaValida) {
             return res.status(401).json("Senha inválida");
         }
-
-        console.log("ETAPA 5: Gerando JWT");
-        console.log("JWT_SECRET disponível:", !!process.env.JWT_SECRET);
 
         const token = jwt.sign(
             {
@@ -55,8 +41,6 @@ module.exports = {
                 expiresIn: process.env.JWT_EXPIRES_IN
             }
         );
-
-        console.log("ETAPA 6: Token gerado");
 
         return res.status(200).json({
             msg: "Login feito com sucesso",
